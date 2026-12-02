@@ -1,7 +1,7 @@
 # ShiftMark
 **Your work. Your journey.** Controle de ponto, agenda, ganhos e invoices em PDF, com visual de RPG cozy original.
 
-App: https://bitstreamsystems.github.io/shiftmark/
+App: https://vitordutramelo.github.io/shiftmark/
 
 ## Instalar no celular
 - **iPhone (Safari):** Compartilhar → Adicionar à Tela de Início.
@@ -30,7 +30,7 @@ Novos serviços contam o tempo real e não pagam intervalo. Para a regra do prot
 - Sem sincronização entre dispositivos. Equipes em vários celulares exigem um backend futuro.
 - A senha do perfil é apenas um bloqueio local. Os dados no navegador não são criptografados; somente o backup é.
 - O GPS é verificado no próprio aparelho, sem validação antifraude de servidor.
-- Limpar os dados do site apaga tudo. Outros sites em `bitstreamsystems.github.io` compartilham a mesma origem.
+- Limpar os dados do site apaga tudo. Outros sites em `vitordutramelo.github.io` compartilham a mesma origem.
 - Mudar o endereço do app exige exportar e importar um backup.
 - O app não envia e-mails. "Sent" é uma confirmação manual.
 
