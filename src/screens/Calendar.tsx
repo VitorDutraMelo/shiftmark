@@ -1,14 +1,14 @@
+import { Plus, CalendarDays, BriefcaseBusiness, Pencil, FileText, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type User, type Service, type Punch } from '../db';
 import { dayInfo, schedMin } from '../calc';
 import { addDays, dayRange, dowShort, fmtD, fmtDL, fmtMonth, fmtT, hm, money, monthStart, todayStr, weekStart, fmtDist } from '../time';
 import { t } from '../i18n';
-import { openModal, SheetHead, Pill, avatarOf, confirmDialog, toast, errMsg, closeModal, Empty } from '../ui';
+import { openModal, SheetHead, Pill, avatarOf, confirmDialog, toast, errMsg, closeModal, Empty, uiColor } from '../ui';
 import { openServiceForm } from './ServiceForm';
 import { deleteService, deleteGroup, setManualDay } from '../actions';
 import { openInvoice } from './Invoices';
-import { Tock } from '../art';
 
 let agendaFor: string | null = null;
 export const showAgendaOf = (id: string) => { agendaFor = id; };
@@ -38,7 +38,7 @@ export default function Calendar({ me }: { me: User }) {
 
   return (
     <>
-      <div className="row between"><h1>{admin ? t('Calendar') : t('My agenda')}</h1><button className="btn primary" onClick={() => openServiceForm(me, { date: T, userId: who !== 'all' ? who : undefined })}>+ {t('New service')}</button></div>
+      <div className="page-head"><h1><CalendarDays size={22} />{admin ? t('Calendar') : t('My agenda')}</h1><button className="btn primary" onClick={() => openServiceForm(me, { date: T, userId: who !== 'all' ? who : undefined })}><Plus size={17} />{t('New service')}</button></div>
       <div className="formgrid">
         {admin && (
           <label className="f">{t('Worker')}
@@ -57,9 +57,9 @@ export default function Calendar({ me }: { me: User }) {
       </div>
       <section className="card stack">
         <div className="calhead">
-          <button className="btn sm round" onClick={() => nav(-1)} aria-label={t('Previous month')}>‹</button>
+          <button className="btn sm round" onClick={() => nav(-1)} aria-label={t('Previous month')}><ChevronLeft size={18} /></button>
           <h2>{fmtMonth(month)}</h2>
-          <button className="btn sm round" onClick={() => nav(1)} aria-label={t('Next month')}>›</button>
+          <button className="btn sm round" onClick={() => nav(1)} aria-label={t('Next month')}><ChevronRight size={18} /></button>
           <button className="btn sm ghost" onClick={() => setMonth(monthStart(T))}>{t('Today')}</button>
         </div>
         <div className="cal">
@@ -76,7 +76,7 @@ export default function Calendar({ me }: { me: User }) {
                 {groups.slice(0, 3).map((g) => {
                   const u = userOf(g.s.userId);
                   const i = dayInfo(g.s, d, data.punches);
-                  return <span key={g.s.id} className={'chip' + (i.state === 'done' ? ' done' : d < T && i.state === 'none' ? ' missed' : '')} style={{ background: g.n > 1 ? '#fff' : u?.color }}>{g.n > 1 ? g.s.site + ' ×' + g.n : admin && who === 'all' ? u?.name.split(' ')[0] : g.s.companyName || g.s.site}</span>;
+                  return <span key={g.s.id} className={'chip' + (i.state === 'done' ? ' done' : d < T && i.state === 'none' ? ' missed' : '') + (g.n > 1 ? ' team' : '')} style={g.n > 1 ? undefined : { background: uiColor(u?.color) }}>{g.n > 1 ? g.s.site + ' ×' + g.n : admin && who === 'all' ? u?.name.split(' ')[0] : g.s.companyName || g.s.site}</span>;
                 })}
                 {groups.length > 3 && <span className="more">+{groups.length - 3}</span>}
               </button>
@@ -84,13 +84,13 @@ export default function Calendar({ me }: { me: User }) {
           })}
         </div>
         {admin && who === 'all' && (
-          <div className="legend">{data.users.filter((u) => list.some((s) => s.userId === u.id)).map((u) => <span key={u.id}><i style={{ background: u.color }} />{u.name}</span>)}</div>
+          <div className="legend">{data.users.filter((u) => list.some((s) => s.userId === u.id)).map((u) => <span key={u.id}><i style={{ background: uiColor(u.color) }} />{u.name}</span>)}</div>
         )}
       </section>
 
       <h2>{t('Upcoming services')}</h2>
       {upcoming.length ? <div className="list">{upcoming.map((s) => <ServiceRow key={s.id} s={s} me={me} u={userOf(s.userId)} punches={data.punches} showUser={admin} />)}</div>
-        : <Empty art={<Tock mood="idle" size={64} />}>{t('No upcoming services. Tap “New service” to plan your next job.')}</Empty>}
+        : <Empty art={<CalendarDays size={28} />}>{t('No upcoming services. Tap “New service” to plan your next job.')}</Empty>}
       {past.length > 0 && (<><h2>{t('Completed services')}</h2><div className="list">{past.map((s) => <ServiceRow key={s.id} s={s} me={me} u={userOf(s.userId)} punches={data.punches} showUser={admin} />)}</div></>)}
     </>
   );
@@ -103,7 +103,7 @@ function ServiceRow({ s, me, u, punches, showUser }: { s: Service; me: User; u?:
   const est = s.payType === 'daily' ? s.rate * s.dates.length : (schedMin(s) / 60) * s.rate * s.dates.length;
   return (
     <button className="item" onClick={() => openService(me, s)}>
-      {showUser ? avatarOf(u) : <span className="avatar" style={{ background: 'var(--lav)' }}>🗺️</span>}
+      {showUser ? avatarOf(u) : <span className="ibox"><BriefcaseBusiness size={20} /></span>}
       <div className="grow">
         <div className="row between"><div className="t1">{(showUser ? u?.name + ' · ' : '') + (s.companyName || s.site)}</div>{status}</div>
         <div className="t2">{s.profession ? s.profession + ' · ' : ''}{s.site}{s.address ? ' — ' + s.address : ''}</div>
@@ -163,15 +163,15 @@ function ServiceSheet({ me, id }: { me: User; id: string }) {
               {i.state === 'done' ? <span className="tnum">{fmtT(i.tin!)}–{fmtT(i.tout!)} · {hm(i.paidMin + i.otMin)} · {money(i.amount)}</span>
                 : i.state !== 'none' ? <Pill kind="warn">{t('In since {t}', { t: fmtT(i.tin!) })}</Pill>
                 : dd < T ? <Pill kind="bad">{t('Missed')}</Pill> : dd === T ? <Pill kind="pri">{t('Today')}</Pill> : <span className="muted">{t('Upcoming')}</span>}
-              {canEdit && dd <= T && <button className="btn sm ghost" onClick={() => openModal(<ManualDay s={s} date={dd} ps={ps} />)}>{i.ps.some((p) => p.manual) ? '✎ ' + t('manual') : t('Fix times')}</button>}
+              {canEdit && dd <= T && <button className="btn sm ghost" onClick={() => openModal(<ManualDay s={s} date={dd} ps={ps} />)}><Pencil size={14} />{i.ps.some((p) => p.manual) ? t('manual') : t('Fix times')}</button>}
             </div>
           );
         })}
       </div>
       <div className="row">
-        {canEdit && <button className="btn" onClick={() => openServiceForm(me, { service: s })}>✏️ {t('Edit')}</button>}
-        {invs.map((i) => <button key={i.id} className="btn" onClick={() => openInvoice(i.id)}>📜 {i.number || t('Draft invoice')}</button>)}
-        {canEdit && ps.length === 0 && <button className="btn danger" onClick={del}>{t('Delete')}</button>}
+        {canEdit && <button className="btn" onClick={() => openServiceForm(me, { service: s })}><Pencil size={16} />{t('Edit')}</button>}
+        {invs.map((i) => <button key={i.id} className="btn" onClick={() => openInvoice(i.id)}><FileText size={16} />{i.number || t('Draft invoice')}</button>)}
+        {canEdit && ps.length === 0 && <button className="btn danger" onClick={del}><Trash2 size={16} />{t('Delete')}</button>}
         {me.role === 'admin' && s.groupId && <button className="btn danger" onClick={delTeam}>{t('Delete team booking')}</button>}
       </div>
     </>
@@ -226,7 +226,7 @@ function openDay(me: User, d: string, items: Service[], users: User[], punches: 
           );
         })}
       </div>
-      <button className="btn primary" onClick={() => { closeModal(); setTimeout(() => openServiceForm(me, { date: d }), 0); }}>+ {t('Add service on this day')}</button>
+      <button className="btn primary" onClick={() => { closeModal(); setTimeout(() => openServiceForm(me, { date: d }), 0); }}><Plus size={17} />{t('Add service on this day')}</button>
     </>,
   );
 }

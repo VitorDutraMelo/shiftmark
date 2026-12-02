@@ -1,3 +1,4 @@
+import { Plus, Clock, Coins, CalendarRange, ChartColumn, Download, X } from 'lucide-react';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, uid, nowIso, type User } from '../db';
@@ -6,7 +7,6 @@ import { addDays, fmtD, fmtT, hm, money, monthEnd, monthStart, todayStr, weekSta
 import { t } from '../i18n';
 import { Empty, Pill, toast, confirmDialog, errMsg } from '../ui';
 import { exportTimesheetCSV } from '../backup';
-import { Icon } from '../art';
 
 type Period = 'week' | 'lastweek' | 'month' | 'lastmonth' | 'custom';
 
@@ -52,14 +52,14 @@ export default function Timesheet({ me }: { me: User }) {
 
   return (
     <>
-      <div className="row between"><h1>{t('Timesheet')}</h1><button className="btn sm" onClick={() => exportTimesheetCSV(admin && who === 'all' ? null : who)}>⬇ CSV</button></div>
+      <div className="page-head"><h1><Clock size={22} />{t('Timesheet')}</h1><button className="btn sm" onClick={() => exportTimesheetCSV(admin && who === 'all' ? null : who)}><Download size={16} />CSV</button></div>
       {admin && data.users.length > 1 && (
         <label className="f">{t('Worker')}<select value={who} onChange={(e) => setWho(e.target.value)}>{data.users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
       )}
       <section className="earn">
-        <div className="earn-c"><span className="ic"><Icon.coin /></span><div><span>{t('Today')}</span><b className="tnum">{money(today.net)}</b></div></div>
-        <div className="earn-c"><span className="ic"><Icon.gem /></span><div><span>{t('This week')}</span><b className="tnum">{money(wk.net)}</b></div></div>
-        <div className="earn-c"><span className="ic"><Icon.inv /></span><div><span>{t('This month')}</span><b className="tnum">{money(mo.net)}</b></div></div>
+        <div className="earn-c"><Coins size={20} /><div><span>{t('Today')}</span><b className="tnum">{money(today.net)}</b></div></div>
+        <div className="earn-c"><CalendarRange size={20} /><div><span>{t('This week')}</span><b className="tnum">{money(wk.net)}</b></div></div>
+        <div className="earn-c"><ChartColumn size={20} /><div><span>{t('This month')}</span><b className="tnum">{money(mo.net)}</b></div></div>
       </section>
       <div className="seg scroll" role="group">
         {([['week', t('This week')], ['lastweek', t('Last week')], ['month', t('This month')], ['lastmonth', t('Last month')], ['custom', t('Custom')]] as [Period, string][]).map(([k, l]) => <button key={k} aria-pressed={p === k} onClick={() => setP(k)}>{l}</button>)}
@@ -84,21 +84,20 @@ export default function Timesheet({ me }: { me: User }) {
         return (
           <section className="card stack" key={w}>
             <div className="row between"><span className="eyebrow">{t('Week of {d}', { d: fmtD(w) })}</span><b className="tnum">{money(sub)}</b></div>
-            <div className="tablewrap">
-              <table className="ts">
-                <thead><tr><th>{t('Date')}</th><th>{t('Company')}</th><th>{t('In')}</th><th>{t('Out')}</th><th>{t('Break')}</th><th className="r">{t('Paid')}</th><th className="r">{t('Amount')}</th></tr></thead>
-                <tbody>
-                  {list.map(({ s, d, i }) => (
-                    <tr key={s.id + d}>
-                      <td>{fmtD(d)}</td><td>{s.companyName}<div className="muted tiny">{s.site}</div></td>
-                      <td>{i.tin ? fmtT(i.tin) : '—'}</td><td>{i.tout ? fmtT(i.tout) : i.tin ? <Pill kind="warn">{t('open')}</Pill> : '—'}</td>
-                      <td>{i.tin ? i.breakMin + 'm' : ''}</td>
-                      <td className="r tnum">{i.state === 'none' ? <Pill kind="bad">{t('Missed')}</Pill> : hm(i.paidMin + i.otMin)}{i.otMin > 0 && <div className="muted tiny">OT {hm(i.otMin)}</div>}</td>
-                      <td className="r tnum">{money(i.amount)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div>
+              {list.map(({ s, d, i }) => (
+                <div className={'ts-row' + (d === T ? ' today' : '')} key={s.id + d}>
+                  <b>{fmtD(d)}</b>
+                  <div style={{ minWidth: 0 }}>
+                    <div>{s.companyName} <span className="muted small">· {s.site}</span></div>
+                    <div className="muted small tnum">
+                      {i.tin ? <>{t('In')} {fmtT(i.tin)} · {t('Out')} {i.tout ? fmtT(i.tout) : <Pill kind="warn">{t('open')}</Pill>} · {t('Break')} {i.breakMin}m</> : '—'}
+                      {i.otMin > 0 && <> · OT {hm(i.otMin)}</>}
+                    </div>
+                  </div>
+                  <div className="r tnum">{i.state === 'none' ? <Pill kind="bad">{t('Missed')}</Pill> : <b>{hm(i.paidMin + i.otMin)}</b>}<span className="muted small">{money(i.amount)}</span></div>
+                </div>
+              ))}
             </div>
           </section>
         );
@@ -129,7 +128,7 @@ function Expenses({ me, who, services, list }: { me: User; who: string; services
       <span className="eyebrow">{t('Additional expenses')}</span>
       {list.length > 0 && (
         <div className="daylist">{list.map((e) => (
-          <div className="d" key={e.id}><span>{fmtD(e.date)} · {e.description}{e.serviceId ? <span className="muted tiny"> · {services.find((s) => s.id === e.serviceId)?.site}</span> : null}</span><span className="row nowrap"><b className="tnum">{money(e.amount)}</b>{(me.role === 'admin' || who === me.id) && <button className="btn sm ghost" onClick={() => del(e.id)} aria-label={t('Delete')}>✕</button>}</span></div>
+          <div className="d" key={e.id}><span>{fmtD(e.date)} · {e.description}{e.serviceId ? <span className="muted tiny"> · {services.find((s) => s.id === e.serviceId)?.site}</span> : null}</span><span className="row nowrap"><b className="tnum">{money(e.amount)}</b>{(me.role === 'admin' || who === me.id) && <button className="btn sm ghost" onClick={() => del(e.id)} aria-label={t('Delete')}><X size={16} /></button>}</span></div>
         ))}</div>
       )}
       <form className="formgrid" onSubmit={add}>
@@ -137,7 +136,7 @@ function Expenses({ me, who, services, list }: { me: User; who: string; services
         <label className="f">{t('Description')}<input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder={t('e.g. Parking, materials')} /></label>
         <label className="f">{t('Amount (£)')}<input type="number" min={0} step={0.01} inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></label>
         <label className="f">{t('Service')} <span className="hint">{t('Optional')}</span><select value={f.serviceId} onChange={(e) => setF({ ...f, serviceId: e.target.value })}><option value="">—</option>{services.map((s) => <option key={s.id} value={s.id}>{s.companyName} · {s.site}</option>)}</select></label>
-        <button className="btn primary">+ {t('Add expense')}</button>
+        <button className="btn primary"><Plus size={17} />{t('Add expense')}</button>
       </form>
     </section>
   );

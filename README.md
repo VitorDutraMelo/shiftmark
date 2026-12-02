@@ -1,5 +1,5 @@
 # ShiftMark
-**Your work. Your journey.** Controle de ponto, agenda, ganhos e invoices em PDF, com visual de RPG cozy original.
+**Clock in. Track time. Get paid.** Controle de ponto, agenda, ganhos e invoices em PDF.
 
 App: https://vitordutramelo.github.io/shiftmark/
 
@@ -46,4 +46,6 @@ React, TypeScript, Vite, Dexie (IndexedDB), jsPDF. Um push em `main` testa e pub
 
 Ao mudar o banco: adicione `.version(n+1)` em `src/db.ts` com `.upgrade()`. Nunca edite uma versão já publicada.
 
-Arte original em SVG: `src/art.tsx`, `public/icons/`.
+Marca em SVG: `public/logo.svg`, `src/art.tsx`, `public/icons/`. Ícones: Lucide. Fonte: Inter.
+
+Versão anterior ao redesign: tag `v1.0.0`. O rollback do código não substitui o backup dos dados.

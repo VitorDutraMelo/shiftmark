@@ -1,3 +1,4 @@
+import { Plus, FileText, Download, Printer, Share2, RefreshCw, Pencil, Check, Mail, PoundSterling, TriangleAlert, CircleCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, getMeta, uid, nowIso, type User, type Invoice, type InvoiceStatus } from '../db';
@@ -11,7 +12,6 @@ const downloadPdf = async (i: Invoice) => (await pdf()).downloadPdf(i);
 const printPdf = async (i: Invoice) => (await pdf()).printPdf(i);
 const sharePdf = async (i: Invoice) => (await pdf()).sharePdf(i);
 import { exportInvoicesCSV } from '../backup';
-import { Tock } from '../art';
 
 const ST: Record<InvoiceStatus, [string, 'mute' | 'pri' | 'warn' | 'ok' | 'bad']> = {
   draft: ['Draft', 'mute'], issued: ['Issued', 'pri'], sent: ['Sent', 'warn'], paid: ['Paid', 'ok'], void: ['Void', 'bad'],
@@ -43,9 +43,13 @@ export default function Invoices({ me }: { me: User }) {
 
   return (
     <>
-      <div className="row between"><h1>{t('Invoices')}</h1><button className="btn primary" onClick={() => openModal(<NewInvoice me={me} />, true)}>+ {t('New invoice')}</button></div>
-      <div className="stats">
-        <div className="stat"><b className="tnum" style={{ color: 'var(--pink-d)' }}>{money(outstanding)}</b><span>{t('Awaiting payment')}</span></div>
+      <div className="page-head"><h1><FileText size={22} />{t('Invoices')}</h1><button className="btn primary" onClick={() => openModal(<NewInvoice me={me} />, true)}><Plus size={17} />{t('New invoice')}</button></div>
+      <section className="card due">
+        <div><div className="muted small">{t('Total due')}</div><div className="big tnum">{money(outstanding)}</div><div className="muted small">{t('Unpaid invoices')}: {real.filter((i) => i.status !== 'paid').length}</div></div>
+        {outstanding > 0 && <div className="flag"><TriangleAlert size={22} />{overdue ? t('Overdue') : t('Payment due')}</div>}
+        {outstanding === 0 && real.length > 0 && <div className="flag" style={{ background: '#DCFCE7', color: '#166534' }}><CircleCheck size={22} />{t('All paid')}</div>}
+      </section>
+      <div className="stats three">
         <div className="stat"><b className="tnum" style={{ color: 'var(--mint-d)' }}>{money(received)}</b><span>{t('Received')}</span></div>
         <div className="stat"><b className="tnum">{real.length}</b><span>{t('Issued')}</span></div>
         <div className="stat"><b className="tnum" style={{ color: overdue ? 'var(--bad)' : undefined }}>{overdue}</b><span>{t('Overdue')}</span></div>
@@ -62,7 +66,7 @@ export default function Invoices({ me }: { me: User }) {
         <div className="list">
           {list.map((i) => (
             <button className="item" key={i.id} onClick={() => openInvoice(i.id)}>
-              <span className="scroll-ic">📜</span>
+              <span className="ibox"><FileText size={20} /></span>
               <div className="grow">
                 <div className="t1">{i.number || t('Draft')} · {i.snap.company.name || '—'}</div>
                 <div className="t2">{admin ? i.snap.worker.name + ' · ' : ''}{fmtDS(i.snap.periodFrom)} – {fmtDS(i.snap.periodTo)} · {i.snap.lines.length} {t('lines')}</div>
@@ -72,8 +76,8 @@ export default function Invoices({ me }: { me: User }) {
             </button>
           ))}
         </div>
-      ) : <Empty art={<Tock mood="idle" size={64} />}>{t('No invoices here yet. Finish a service or tap “New invoice”.')}</Empty>}
-      <button className="btn ghost sm" onClick={() => exportInvoicesCSV(admin ? null : me.id)}>⬇ {t('Export invoice list (CSV)')}</button>
+      ) : <Empty art={<FileText size={28} />}>{t('No invoices here yet. Finish a service or tap “New invoice”.')}</Empty>}
+      <button className="btn ghost sm" onClick={() => exportInvoicesCSV(admin ? null : me.id)}><Download size={16} />{t('Export invoice list (CSV)')}</button>
     </>
   );
 }
@@ -232,15 +236,15 @@ function InvoiceSheet({ id, justMade }: { id: string; justMade: boolean }) {
       {draft && <DraftEditor key={inv.id + inv.snap.company.name} inv={inv} />}
       <Paper inv={inv} />
       <div className="row wrap-actions">
-        {draft && <button className="btn primary" disabled={busy} onClick={issue}>✔ {t('Issue invoice')}</button>}
-        <button className="btn" onClick={() => downloadPdf(inv)}>⬇ {t('Download PDF')}</button>
-        <button className="btn" onClick={() => printPdf(inv)}>🖨 {t('Print')}</button>
-        <button className="btn" onClick={share}>↗ {t('Share')}</button>
-        {(inv.status === 'issued') && <button className="btn" disabled={busy} onClick={markSent}>✉ {t('Mark as sent')}</button>}
-        {(inv.status === 'issued' || inv.status === 'sent') && <button className="btn" disabled={busy} onClick={() => openModal(<PaymentForm invId={inv.id} userId={inv.userId} remaining={Math.max(0, s.total - paid)} />)}>£ {t('Record payment')}</button>}
-        {(inv.status === 'issued' || inv.status === 'sent') && <button className="btn ok" disabled={busy} onClick={async () => { if (await confirmDialog({ title: t('Mark as paid?'), body: t('Confirm you received the full payment of {a}.', { a: money(s.total - paid) }), ok: t('Mark as paid') })) run(() => setInvoiceStatus(inv.id, 'paid'), t('Marked as paid')); }}>✔ {t('Mark as paid')}</button>}
+        {draft && <button className="btn primary" disabled={busy} onClick={issue}><Check size={16} />{t('Issue invoice')}</button>}
+        <button className="btn" onClick={() => downloadPdf(inv)}><Download size={16} />{t('Download PDF')}</button>
+        <button className="btn" onClick={() => printPdf(inv)}><Printer size={16} />{t('Print')}</button>
+        <button className="btn" onClick={share}><Share2 size={16} />{t('Share')}</button>
+        {(inv.status === 'issued') && <button className="btn" disabled={busy} onClick={markSent}><Mail size={16} />{t('Mark as sent')}</button>}
+        {(inv.status === 'issued' || inv.status === 'sent') && <button className="btn" disabled={busy} onClick={() => openModal(<PaymentForm invId={inv.id} userId={inv.userId} remaining={Math.max(0, s.total - paid)} />)}><PoundSterling size={16} />{t('Record payment')}</button>}
+        {(inv.status === 'issued' || inv.status === 'sent') && <button className="btn ok" disabled={busy} onClick={async () => { if (await confirmDialog({ title: t('Mark as paid?'), body: t('Confirm you received the full payment of {a}.', { a: money(s.total - paid) }), ok: t('Mark as paid') })) run(() => setInvoiceStatus(inv.id, 'paid'), t('Marked as paid')); }}><Check size={16} />{t('Mark as paid')}</button>}
         {inv.status === 'paid' && <button className="btn ghost" disabled={busy} onClick={() => run(() => setInvoiceStatus(inv.id, inv.sentAt ? 'sent' : 'issued'), t('Marked as unpaid'))}>{t('Mark as unpaid')}</button>}
-        {draft && <button className="btn ghost" disabled={busy} onClick={recalc}>↻ {t('Recalculate')}</button>}
+        {draft && <button className="btn ghost" disabled={busy} onClick={recalc}><RefreshCw size={16} />{t('Recalculate')}</button>}
         {draft && <button className="btn danger" disabled={busy} onClick={delDraft}>{t('Delete draft')}</button>}
         {!draft && inv.status !== 'void' && <button className="btn danger" disabled={busy} onClick={voidIt}>{t('Void')}</button>}
       </div>
@@ -272,7 +276,7 @@ function DraftEditor({ inv }: { inv: Invoice }) {
   };
   return (
     <details className="box" open={!s.company.name}>
-      <summary>✏️ {t('Edit draft details')}</summary>
+      <summary><Pencil size={16} />{t('Edit draft details')}</summary>
       <div className="stack" style={{ marginTop: 10 }}>
         <label className="f">{t('Company name')}<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
         <div className="formgrid">

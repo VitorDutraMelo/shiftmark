@@ -1,3 +1,4 @@
+import { Lock, Upload, Download, Undo2, DatabaseBackup } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { db, getMeta, storageInfo, requestPersistence } from '../db';
@@ -6,7 +7,6 @@ import { t } from '../i18n';
 import { toast, confirmDialog, promptPassword, errMsg } from '../ui';
 import { fmtDateTime } from '../time';
 import { setSession } from '../session';
-import { Icon } from '../art';
 
 /** Pick a file, validate it fully, confirm, then restore (with an automatic safety copy). */
 export async function importFlow() {
@@ -66,7 +66,7 @@ export function BackupPanel({ userId, admin }: { userId: string; admin: boolean 
 
   return (
     <section className="card stack" id="backup">
-      <div className="row"><span className="qi"><Icon.backup /></span><h2>{t('Backup & Restore')}</h2></div>
+      <div className="row"><span className="ibox"><DatabaseBackup size={20} /></span><h2>{t('Backup & Restore')}</h2></div>
       <p className="muted small">{t('Your data lives only in this browser on this device ({o}). Clearing site data, uninstalling the browser or losing the phone deletes it. Export a backup regularly and keep it somewhere safe.', { o: location.host })}</p>
       <div className="kv">
         <div><span>{t('Last backup')}</span><b className="sm">{last ? fmtDateTime(last) : t('Never')}</b></div>
@@ -75,14 +75,14 @@ export function BackupPanel({ userId, admin }: { userId: string; admin: boolean 
         <div><span>{t('Used')}</span><b className="sm">{mb(info?.usage ?? null)}</b></div>
       </div>
       <div className="row">
-        <button className="btn primary" onClick={() => doExport(true)}>🔒 {t('Export Full Backup (encrypted)')}</button>
+        <button className="btn primary" onClick={() => doExport(true)}><Lock size={16} />{t('Export Full Backup (encrypted)')}</button>
         <button className="btn" onClick={() => doExport(false)}>{t('Export Full Backup (unencrypted)')}</button>
       </div>
       <div className="row">
-        <button className="btn" onClick={importFlow}>⬆ {t('Import Backup')}</button>
-        <button className="btn" onClick={() => exportTimesheetCSV(admin ? null : userId)}>⬇ {t('Export Timesheet CSV')}</button>
-        <button className="btn" onClick={() => exportInvoicesCSV(admin ? null : userId)}>⬇ {t('Export Invoices')}</button>
-        {safety && <button className="btn ghost" onClick={undo}>↩ {t('Undo last restore')}</button>}
+        <button className="btn" onClick={importFlow}><Upload size={16} />{t('Import Backup')}</button>
+        <button className="btn" onClick={() => exportTimesheetCSV(admin ? null : userId)}><Download size={16} />{t('Export Timesheet CSV')}</button>
+        <button className="btn" onClick={() => exportInvoicesCSV(admin ? null : userId)}><Download size={16} />{t('Export Invoices')}</button>
+        {safety && <button className="btn ghost" onClick={undo}><Undo2 size={16} />{t('Undo last restore')}</button>}
         {!info?.persisted && <button className="btn ghost" onClick={persist}>{t('Request persistent storage')}</button>}
       </div>
       <p className="muted tiny">{t('Encrypted backups use AES-256-GCM with a key derived from your password (PBKDF2, 250,000 rounds). Unencrypted backups contain your personal, bank and tax details in plain text.')}</p>

@@ -1,5 +1,5 @@
 {
-  "name": "ShiftMark — Your work. Your journey.",
+  "name": "ShiftMark — Clock in. Track time. Get paid.",
   "short_name": "ShiftMark",
   "description": "Time clock, schedules, earnings and invoices. Works offline.",
   "id": "./",
@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4eefe",
-  "theme_color": "#7c5cf0",
+  "background_color": "#0B1F3B",
+  "theme_color": "#0B1F3B",
   "lang": "en-GB",
   "categories": ["productivity", "business", "finance"],
   "icons": [

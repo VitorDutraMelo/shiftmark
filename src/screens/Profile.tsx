@@ -1,3 +1,4 @@
+import { Plus, CircleUserRound, Camera, Globe, KeyRound, LogOut, MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, getMeta, setMeta, uid, nowIso, type User, type PayType } from '../db';
@@ -56,14 +57,14 @@ export default function Profile({ me }: { me: User }) {
 
   return (
     <>
-      <h1>{t('Profile')}</h1>
+      <div className="page-head"><h1><CircleUserRound size={22} />{t('Profile')}</h1></div>
       <section className="card profile-card">
         {avatarOf(me, 'lg')}
         <div className="stack" style={{ gap: 6 }}>
           <h2>{me.name}</h2>
           <span className="role">{me.role === 'admin' ? t('Admin') : t('Worker')}{me.profession ? ' · ' + me.profession : ''}</span>
           <div className="row">
-            <label className="btn sm" style={{ cursor: 'pointer' }}>📷 {t('Change photo')}<input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && photo(e.target.files[0])} /></label>
+            <label className="btn sm" style={{ cursor: 'pointer' }}><Camera size={16} />{t('Change photo')}<input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && photo(e.target.files[0])} /></label>
             {me.photo && <button className="btn sm ghost" onClick={() => db.users.update(me.id, { photo: '' })}>{t('Remove')}</button>}
           </div>
         </div>
@@ -114,9 +115,9 @@ export default function Profile({ me }: { me: User }) {
       <section className="card stack">
         <span className="eyebrow">{t('Account')}</span>
         <div className="row">
-          <button className="btn" onClick={() => setLang(lang === 'en' ? 'pt' : 'en')}>🌐 {lang === 'en' ? 'Português (BR)' : 'English (UK)'}</button>
-          <button className="btn" onClick={() => openModal(<PasswordForm userId={me.id} />)}>🔑 {t('Change password')}</button>
-          <button className="btn" onClick={() => setSession(null)}>{t('Log out')}</button>
+          <button className="btn" onClick={() => setLang(lang === 'en' ? 'pt' : 'en')}><Globe size={16} />{lang === 'en' ? 'Português (BR)' : 'English (UK)'}</button>
+          <button className="btn" onClick={() => openModal(<PasswordForm userId={me.id} />)}><KeyRound size={16} />{t('Change password')}</button>
+          <button className="btn" onClick={() => setSession(null)}><LogOut size={16} />{t('Log out')}</button>
         </div>
         <p className="muted tiny">{t('Logging out keeps all data on this device.')}</p>
       </section>
@@ -149,10 +150,10 @@ function Directory({ me }: { me: User }) {
   const editPlace = (p?: (typeof d.places)[number]) => openModal(<PlaceForm me={me} p={p} />);
   return (
     <section className="card stack">
-      <div className="row between"><span className="eyebrow">{t('Saved companies')}</span><button className="btn sm" onClick={() => editCompany()}>+ {t('Add')}</button></div>
+      <div className="row between"><span className="eyebrow">{t('Saved companies')}</span><button className="btn sm" onClick={() => editCompany()}><Plus size={17} />{t('Add')}</button></div>
       {d.companies.length ? <div className="daylist">{d.companies.map((c) => <button className="d linky" key={c.id} onClick={() => editCompany(c)}><span>{c.name}</span><span className="muted tiny">{c.address}</span></button>)}</div> : <p className="muted small">{t('Companies you work for appear here for quick reuse.')}</p>}
-      <div className="row between"><span className="eyebrow">{t('Saved addresses')}</span><button className="btn sm" onClick={() => editPlace()}>+ {t('Add')}</button></div>
-      {d.places.length ? <div className="daylist">{d.places.map((p) => <button className="d linky" key={p.id} onClick={() => editPlace(p)}><span>{p.name}</span><span className="muted tiny">{p.address}{p.lat != null ? ' · 📍' : ''}</span></button>)}</div> : <p className="muted small">{t('Work addresses with a map position for GPS checks.')}</p>}
+      <div className="row between"><span className="eyebrow">{t('Saved addresses')}</span><button className="btn sm" onClick={() => editPlace()}><Plus size={17} />{t('Add')}</button></div>
+      {d.places.length ? <div className="daylist">{d.places.map((p) => <button className="d linky" key={p.id} onClick={() => editPlace(p)}><span>{p.name}</span><span className="muted tiny">{p.address}{p.lat != null && <MapPin size={13} />}</span></button>)}</div> : <p className="muted small">{t('Work addresses with a map position for GPS checks.')}</p>}
     </section>
   );
 }
@@ -205,7 +206,7 @@ function PlaceForm({ me, p }: { me: User; p?: { id: string; name: string; addres
         <label className="f">{t('Latitude')}<input inputMode="decimal" value={f.lat} onChange={(e) => setF({ ...f, lat: e.target.value })} /></label>
         <label className="f">{t('Longitude')}<input inputMode="decimal" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} /></label>
       </div>
-      <button type="button" className="btn sm" onClick={here}>📍 {t('Use my current location')}</button>
+      <button type="button" className="btn sm" onClick={here}><MapPin size={16} />{t('Use my current location')}</button>
       <div className="row"><button className="btn primary">{t('Save')}</button>{p && <button type="button" className="btn danger" onClick={del}>{t('Delete')}</button>}</div>
     </form>
   );

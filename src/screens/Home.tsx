@@ -1,11 +1,13 @@
+import { Plus, Play, Square, Coffee, RotateCcw, MapPin, LocateFixed, CircleCheck, CircleAlert, Coins, CalendarRange, ChartColumn, ChevronRight, CalendarDays } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type User, type Service, type PunchType } from '../db';
 import { dayInfo, haversine, summarise, allowed, schedMin } from '../calc';
 import { todayStr, fmtLongToday, fmtTS, fmtT, hm, hms, money, fmtDist, weekStart, monthStart, monthEnd, addDays, fmtD } from '../time';
-import { Scene, Radar, Icon, Tock } from '../art';
+import { Radar } from '../art';
+import { openService } from './Calendar';
 import { t } from '../i18n';
-import { useNow, Pill, toast, fx, errMsg, avatarOf, confirmDialog } from '../ui';
+import { useNow, Pill, toast, errMsg, avatarOf, confirmDialog } from '../ui';
 import { useGps, locate } from '../gps';
 import { recordPunch, autoDraftForService } from '../actions';
 import { openServiceForm } from './ServiceForm';
@@ -34,9 +36,8 @@ export default function Home({ me }: { me: User }) {
     return active || todays.find((x) => dayInfo(x, T, punches).state === 'none') || todays[0];
   }, [todays, selId, punches, T]);
   const info = s ? dayInfo(s, T, punches, now) : null;
-  const mood = info ? (info.state === 'none' ? 'idle' : info.state) : 'idle';
   const h = Number(fmtT(now).slice(0, 2));
-  const night = h < 7 || h >= 19;
+  const hello = h < 12 ? t('Good morning') : h < 18 ? t('Good afternoon') : t('Good evening');
 
   const hasCoords = !!s && s.lat != null && s.lng != null;
   useEffect(() => { if (hasCoords && !gps.pos && !gps.busy && !gps.err && gps.perm !== 'denied') locate().catch(() => {}); }, [hasCoords]); // eslint-disable-line
@@ -67,11 +68,10 @@ export default function Home({ me }: { me: User }) {
         if (!ok) return;
       }
       const r = await recordPunch(s.id, me.id, type, pos, d);
-      fx(type === 'in' ? 'in' : type === 'out' ? (r.isLastDay ? 'done' : 'out') : 'break');
       toast(t(LABEL[type]) + ' · ' + fmtT(r.punch.t) + (d != null ? ' · ' + fmtDist(d) : ''), 'ok');
       if (type === 'out' && r.isLastDay && s.autoInvoice) {
         const inv = await autoDraftForService(s, me.id);
-        if (inv) setTimeout(() => openInvoice(inv.id, true), 1200);
+        if (inv) setTimeout(() => openInvoice(inv.id, true), 300);
       }
     } catch (e) {
       toast(errMsg(e), 'bad');
@@ -89,17 +89,9 @@ export default function Home({ me }: { me: User }) {
           <button className="btn sm" onClick={() => { go('profile'); setTimeout(() => document.getElementById('backup')?.scrollIntoView({ behavior: 'smooth' }), 200); }}>{t('Back up now')}</button>
         </div>
       )}
-      <section className="home-hero card-scene">
-        <Scene mood={mood} night={night} />
-        <div className="hud">
-          <div className="hud-l">
-            <div className="eyebrow light">{fmtLongToday(now)}</div>
-            <div className="clock tnum">{fmtTS(now)}</div>
-          </div>
-          <div className="hud-r">
-            <span className={'status-badge st-' + (info?.state || 'none')}>{stateLabel}</span>
-          </div>
-        </div>
+      <section className="greet">
+        <div><h1>{hello}, {me.name.split(' ')[0]}</h1><div className="muted">{fmtLongToday(now)}</div></div>
+        <div className="clock tnum">{fmtTS(now)}</div>
       </section>
 
       {todays.length > 1 && (
@@ -109,33 +101,25 @@ export default function Home({ me }: { me: User }) {
       )}
 
       {!s ? (
-        <div className="quest-empty card stack center">
-          <Tock mood="idle" size={90} />
+        <div className="card stack center" style={{ padding: 28 }}>
+          <span className="ibox"><CalendarDays size={22} /></span>
           <h2>{t('No service today')}</h2>
           <p className="muted">{next ? t('Next: {site} on {date}.', { site: next.x.site, date: fmtD(next.d) }) : t('Add a service to start tracking your time, earnings and invoices.')}</p>
           <div className="row center">
-            <button className="btn primary" onClick={() => openServiceForm(me, { date: T })}>+ {t('Add service for today')}</button>
+            <button className="btn primary" onClick={() => openServiceForm(me, { date: T })}><Plus size={17} />{t('Add service for today')}</button>
             <button className="btn" onClick={() => go('calendar')}>{t('Open calendar')}</button>
           </div>
         </div>
       ) : (
         <>
-          <section className="card quest stack">
+          <section className={'card shift stack st-' + info!.state}>
             <div className="row between">
-              <span className="eyebrow">{t('Today’s quest')}</span>
-              {info!.state === 'working' ? <Pill kind="ok">{t('Working')}</Pill> : info!.state === 'break' ? <Pill kind="warn">{t('On a break')}</Pill> : info!.state === 'done' ? <Pill kind="pri">{t('Day complete')}</Pill> : <Pill kind="mute">{t('Not checked in')}</Pill>}
+              <b>{t('Current shift')}</b>
+              <Pill kind={info!.state === 'working' ? 'ok' : info!.state === 'break' ? 'warn' : info!.state === 'done' ? 'pri' : 'mute'}>{stateLabel}</Pill>
             </div>
-            <div className="quest-title">
-              <span className="qi"><Icon.building /></span>
-              <div style={{ minWidth: 0 }}>
-                <div className="site">{s.companyName || t('No company')}</div>
-                <div className="muted small">{s.profession ? s.profession + ' · ' : ''}{s.site}{s.address ? ' — ' + s.address : ''}</div>
-              </div>
-            </div>
-            <div className="timer">
-              <div className="eyebrow">{t('Time worked')}</div>
+            <div>
               <div className="timer-v tnum">{info!.tin ? hms((info!.workedMin || 0) * 60000) : '00:00:00'}</div>
-              {info!.breakMin > 0 && <div className="muted small">{t('Breaks')}: {hm(info!.breakMin)}{s.paidBreak ? ' (' + t('paid') + ')' : ' (' + t('unpaid') + ')'}</div>}
+              <div className="muted small">{info!.tin ? t('Checked in at {t}', { t: fmtT(info!.tin) }) : t('Not checked in')}{info!.breakMin > 0 ? ' · ' + t('Breaks') + ': ' + hm(info!.breakMin) + ' (' + (s.paidBreak ? t('paid') : t('unpaid')) + ')' : ''}</div>
             </div>
             <div className="kv">
               <div><span>{t('Hours')}</span><b>{s.start}–{s.end}</b></div>
@@ -147,11 +131,22 @@ export default function Home({ me }: { me: User }) {
           </section>
 
           <section className="actions">
-            <button className="act act-in" disabled={!ok.in || busy} onClick={() => punch('in')}><span className="ai">▶</span>{t('Check in')}</button>
-            <button className="act act-out" disabled={!ok.out || busy} onClick={() => punch('out')}><span className="ai">■</span>{t('Check out')}</button>
-            <button className="act act-bs" disabled={!ok.break_start || busy} onClick={() => punch('break_start')}><span className="ai">☕</span>{t('Start break')}</button>
-            <button className="act act-be" disabled={!ok.break_end || busy} onClick={() => punch('break_end')}><span className="ai">⚡</span>{t('End break')}</button>
+            <button className="act act-in" disabled={!ok.in || busy} onClick={() => punch('in')}><Play size={18} />{t('Check in')}</button>
+            <button className="act act-out" disabled={!ok.out || busy} onClick={() => punch('out')}><Square size={17} />{t('Check out')}</button>
+            <button className="act act-bs" disabled={!ok.break_start || busy} onClick={() => punch('break_start')}><Coffee size={18} />{t('Start break')}</button>
+            <button className="act act-be" disabled={!ok.break_end || busy} onClick={() => punch('break_end')}><RotateCcw size={17} />{t('End break')}</button>
           </section>
+
+          <button className="item" onClick={() => openService(me, s)}>
+            <MapPin size={22} />
+            <div className="grow"><div className="muted small">{t('Job site')}</div><div className="t1">{s.companyName || t('No company')}</div><div className="t2">{[s.profession, s.site, s.address].filter(Boolean).join(' · ')}</div></div>
+            <ChevronRight size={18} />
+          </button>
+          <div className="item">
+            <LocateFixed size={22} />
+            <div className="grow"><div className="muted small">{t('GPS status')}</div><div className="t1">{!hasCoords ? t('No map position') : dist == null ? (gps.busy ? t('Locating…') : t('Unknown')) : inside ? t('On site') : t('Outside the zone')}{gps.pos && hasCoords ? <span className="muted small"> (±{Math.round(gps.pos.acc)} m)</span> : null}</div></div>
+            {dist != null && (inside ? <CircleCheck size={22} color="#16A34A" /> : <CircleAlert size={22} color="#DC2626" />)}
+          </div>
 
           <div className="grid2">
             <section className="card stack">
@@ -195,9 +190,9 @@ export default function Home({ me }: { me: User }) {
       )}
 
       <section className="earn">
-        <div className="earn-c"><span className="ic"><Icon.coin /></span><div><span>{t('Today')}</span><b className="tnum">{money(dayEarn)}</b></div></div>
-        <div className="earn-c"><span className="ic"><Icon.gem /></span><div><span>{t('This week')}</span><b className="tnum">{money(wk.net)}</b></div></div>
-        <div className="earn-c"><span className="ic"><Icon.inv /></span><div><span>{t('This month')}</span><b className="tnum">{money(mo.net)}</b></div></div>
+        <div className="earn-c"><Coins size={20} /><div><span>{t('Today')}</span><b className="tnum">{money(dayEarn)}</b></div></div>
+        <div className="earn-c"><CalendarRange size={20} /><div><span>{t('This week')}</span><b className="tnum">{money(wk.net)}</b></div></div>
+        <div className="earn-c"><ChartColumn size={20} /><div><span>{t('This month')}</span><b className="tnum">{money(mo.net)}</b></div></div>
       </section>
 
       {me.role === 'admin' && <TeamToday me={me} />}
@@ -223,7 +218,7 @@ function TeamToday({ me }: { me: User }) {
   const rows = others.map((s) => { const i = dayInfo(s, T, data.ps, now); st[i.state]++; return { s, i, u: data.users.find((u) => u.id === s.userId) }; });
   return (
     <section className="stack">
-      <div className="row between"><h2>{t('Team today')}</h2><button className="btn sm primary" onClick={() => openServiceForm(me, { date: T })}>+ {t('New service')}</button></div>
+      <div className="row between"><h2>{t('Team today')}</h2><button className="btn sm primary" onClick={() => openServiceForm(me, { date: T })}><Plus size={17} />{t('New service')}</button></div>
       <div className="stats">
         <div className="stat"><b style={{ color: 'var(--mint-d)' }}>{st.working}</b><span>{t('Working')}</span></div>
         <div className="stat"><b style={{ color: 'var(--gold-d)' }}>{st.break}</b><span>{t('On a break')}</span></div>

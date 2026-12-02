@@ -1,10 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/fredoka/latin-500.css';
-import '@fontsource/fredoka/latin-600.css';
-import '@fontsource/nunito/latin-400.css';
-import '@fontsource/nunito/latin-600.css';
-import '@fontsource/nunito/latin-700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/inter/latin-800-italic.css';
 import './styles.css';
 import App from './App';
 import { db, requestPersistence } from './db';
@@ -49,8 +49,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
       });
       setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
     });
-    const hadController = !!navigator.serviceWorker.controller;
+    // The very first install also fires controllerchange; only a later change is an update.
+    let controlled = !!navigator.serviceWorker.controller;
     let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!controlled) { controlled = true; return; } if (!reloaded) { reloaded = true; location.reload(); } });
   });
 }

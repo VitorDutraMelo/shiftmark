@@ -1,10 +1,11 @@
+import { X } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { t } from './i18n';
 
 /* ---------- tiny global store for toasts, modal, fx ---------- */
 type Toast = { id: number; msg: string; kind: 'ok' | 'bad' | 'info' };
 type Modal = { id: number; node: ReactNode; wide?: boolean; onClose?: () => void };
-const state = { toasts: [] as Toast[], modals: [] as Modal[], fx: null as null | { kind: 'in' | 'out' | 'break' | 'done'; id: number } };
+const state = { toasts: [] as Toast[], modals: [] as Modal[] };
 const subs = new Set<() => void>();
 const emit = () => { Object.assign(state, { ...state }); snap = { ...state }; subs.forEach((f) => f()); };
 let snap = { ...state };
@@ -19,7 +20,6 @@ export function toast(msg: string, kind: Toast['kind'] = 'info') {
 }
 export function openModal(node: ReactNode, wide = false, onClose?: () => void) { state.modals = [...state.modals, { id: ++tid, node, wide, onClose }]; emit(); }
 export function closeModal() { const top = state.modals[state.modals.length - 1]; state.modals = state.modals.slice(0, -1); emit(); top?.onClose?.(); }
-export function fx(kind: 'in' | 'out' | 'break' | 'done') { state.fx = { kind, id: ++tid }; emit(); setTimeout(() => { state.fx = null; emit(); }, 1900); }
 
 export function Overlays() {
   const s = useStore();
@@ -37,22 +37,7 @@ export function Overlays() {
         </div>
       ))}
       <div className="toasts" aria-live="polite">{s.toasts.map((x) => <div key={x.id} className={'toast ' + x.kind}>{x.msg}</div>)}</div>
-      {s.fx && <Burst key={s.fx.id} kind={s.fx.kind} />}
     </>
-  );
-}
-
-function Burst({ kind }: { kind: 'in' | 'out' | 'break' | 'done' }) {
-  const label = { in: t('Journey started!'), out: t('Day complete!'), break: t('Rest time'), done: t('Quest complete!') }[kind];
-  const colors = ['#f5c04a', '#f27fa8', '#8b6cf0', '#5cc6a7', '#9fd0ff'];
-  return (
-    <div className={'burst burst-' + kind} aria-hidden="true">
-      <div className="burst-ring" />
-      {Array.from({ length: 18 }).map((_, i) => (
-        <i key={i} style={{ ['--a' as string]: (i * 20) + 'deg', ['--d' as string]: 90 + (i % 3) * 30 + 'px', background: colors[i % colors.length], animationDelay: (i % 4) * 0.03 + 's' }} />
-      ))}
-      <div className="burst-label">{label}</div>
-    </div>
   );
 }
 
@@ -60,7 +45,7 @@ export function SheetHead({ title, eyebrow }: { title: ReactNode; eyebrow?: Reac
   return (
     <div className="sheet-head">
       <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h2>{title}</h2></div>
-      <button className="x" onClick={closeModal} aria-label={t('Close')}>×</button>
+      <button className="x" onClick={closeModal} aria-label={t('Close')}><X size={20} /></button>
     </div>
   );
 }
@@ -130,11 +115,15 @@ export function useNow(ms = 1000) {
   return n;
 }
 
+/** Profiles keep the colour they were saved with; v1 colours are only mapped to the new palette when drawn. */
+const V1: Record<string, string> = { '#8b6cf0': '#0B1F3B', '#f08bb4': '#0A7F7B', '#5cc6a7': '#B45309', '#f2a65a': '#475569', '#5aa9ff': '#1D4ED8', '#e8c547': '#4D7C0F', '#c58cff': '#9F1239' };
+export const uiColor = (c?: string) => (c ? V1[c] ?? c : '#475569');
+
 export function avatarOf(u: { name: string; photo?: string; color?: string } | undefined, cls = '') {
   if (!u) return <span className={'avatar ' + cls} />;
   const ini = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
   if (u.photo) return <span className={'avatar ' + cls} style={{ backgroundImage: `url(${u.photo})` }} role="img" aria-label={u.name} />;
-  return <span className={'avatar ' + cls} style={{ background: u.color || '#8b6cf0' }} aria-hidden="true">{ini}</span>;
+  return <span className={'avatar ' + cls} style={{ background: uiColor(u.color) }} aria-hidden="true">{ini}</span>;
 }
 
 export function errMsg(e: unknown) {

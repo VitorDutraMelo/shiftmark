@@ -1,5 +1,6 @@
+import { House, CalendarDays, Clock, FileText, Users, CircleUserRound, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Logo, Icon } from './art';
+import { Logo } from './art';
 import { Overlays, avatarOf } from './ui';
 import { useMe } from './session';
 import { t, useLang } from './i18n';
@@ -41,22 +42,22 @@ export default function App() {
   if (!me) return (<>{updateBar}<Auth /><Overlays /></>);
 
   const admin = me.role === 'admin';
-  const tabs: [Tab, string, () => JSX.Element][] = [
-    ['home', t('Home'), Icon.home],
-    ['calendar', t('Calendar'), Icon.cal],
-    ['timesheet', t('Timesheet'), Icon.sheet],
-    ['invoices', t('Invoices'), Icon.inv],
-    ...(admin ? [['team', t('Team'), Icon.team] as [Tab, string, () => JSX.Element]] : []),
-    ['profile', t('Profile'), Icon.me],
+  const tabs: [Tab, string, LucideIcon][] = [
+    ['home', t('Home'), House],
+    ['calendar', t('Calendar'), CalendarDays],
+    ['timesheet', t('Timesheet'), Clock],
+    ['invoices', t('Invoices'), FileText],
+    ...(admin ? [['team', t('Team'), Users] as [Tab, string, LucideIcon]] : []),
+    ['profile', t('Profile'), CircleUserRound],
   ];
   const cur = tabs.some((x) => x[0] === tab) ? tab : 'home';
 
   return (
     <>
       {updateBar}
-      <header className="top">
+      <header className={'top' + (cur === 'home' ? '' : ' sub')}>
         <div className="wrap">
-          <button className="plain" onClick={() => go('home')} aria-label="ShiftMark"><Logo size={34} /></button>
+          <button className="plain" onClick={() => go('home')} aria-label="ShiftMark"><Logo size={30} light /></button>
           <button className="who plain" onClick={() => go('profile')}>
             <div style={{ textAlign: 'right', minWidth: 0 }}>
               <div className="nm">{me.name}</div>
@@ -78,7 +79,7 @@ export default function App() {
         <div className="in">
           {tabs.map(([k, label, Ic]) => (
             <button key={k} onClick={() => go(k)} aria-current={cur === k ? 'page' : undefined}>
-              <span className="ic"><Ic /></span>
+              <Ic size={22} strokeWidth={cur === k ? 2.3 : 1.8} />
               <span>{label}</span>
             </button>
           ))}

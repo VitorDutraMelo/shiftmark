@@ -1,19 +1,12 @@
-// Generates PNG app icons from the SVG logo: node scripts/icons.mjs
+// Generates the PNG app icons and logo.svg from the brand mark: npm run icons
 import { Resvg } from '@resvg/resvg-js';
 import { readFileSync, writeFileSync } from 'node:fs';
 const mark = readFileSync('public/icons/icon.svg', 'utf8');
-const inner = mark.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-// App tile: lavender rounded background with the mark centred (pad = fraction of the canvas kept free)
-const tile = (pad, rounded) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdbdfb"/><stop offset="1" stop-color="#f6d9ef"/></linearGradient></defs>
-  <rect width="64" height="64" rx="${rounded ? 14 : 0}" fill="url(#bg)"/>
-  <circle cx="14" cy="50" r="2" fill="#fff" opacity=".7"/><circle cx="52" cy="12" r="1.5" fill="#fff" opacity=".8"/>
-  <g transform="translate(${32 - 32 * (1 - pad)} ${32 - 32 * (1 - pad)}) scale(${1 - pad})">${inner}</g></svg>`;
-const out = (svg, size, file) => writeFileSync(file, new Resvg(svg, { fitTo: { mode: 'width', value: size } }).render().asPng());
-out(tile(0.12, true), 192, 'public/icons/icon-192.png');
-out(tile(0.12, true), 512, 'public/icons/icon-512.png');
-out(tile(0.28, false), 512, 'public/icons/maskable-512.png');
-out(tile(0.1, false), 180, 'public/icons/apple-touch-icon.png');
-out(mark, 32, 'public/icons/favicon-32.png');
-out(tile(0.12, true), 1024, 'public/icons/logo-1024.png');
-console.log('icons written');
+const square = mark.replace('rx="14"', 'rx="0"');
+const maskable = square.replace('translate(11 15.2) scale(.316)', 'translate(15.4 18.7) scale(.25)');
+const out = (svg, size, file) => writeFileSync('public/icons/' + file, new Resvg(svg, { fitTo: { mode: 'width', value: size } }).render().asPng());
+out(mark, 192, 'icon-192.png'); out(mark, 512, 'icon-512.png'); out(mark, 1024, 'logo-1024.png'); out(mark, 32, 'favicon-32.png');
+out(maskable, 512, 'maskable-512.png'); out(square, 180, 'apple-touch-icon.png');
+const font = readFileSync('node_modules/@fontsource/inter/files/inter-latin-800-italic.woff2').toString('base64');
+const g = mark.match(/<g[\s\S]*<\/g>/)[0].replace(/transform="[^"]*"/, '');
+writeFileSync('public/logo.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 620 122"><style>@font-face{font-family:SM;src:url(data:font/woff2;base64,${font})}</style>${g}<text x="155" y="86" font-family="SM,Inter,Arial,sans-serif" font-weight="800" font-style="italic" font-size="90" letter-spacing="-3" fill="#0B1F3B">ShiftMark</text></svg>`);

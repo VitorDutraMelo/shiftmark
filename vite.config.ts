@@ -22,7 +22,7 @@ function swManifest() {
         }
       };
       walk(out);
-      const list = files.filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !f.endsWith('.woff') && !f.startsWith('icons/logo-1024'));
+      const list = files.filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !f.endsWith('.woff') && !f.startsWith('icons/logo-1024') && f !== 'logo.svg');
       const sw = readFileSync(join(out, 'sw.js'), 'utf8')
         .replace('__VERSION__', pkg.version + '-' + Date.now())
         .replace('"__FILES__"', JSON.stringify(list));

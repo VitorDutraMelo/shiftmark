@@ -1,3 +1,4 @@
+import { MapPin, Building2, CalendarDays, PoundSterling, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { db, uid, nowIso, type User, type Service, type PayType, type CalcMode, type DiscountType } from '../db';
 import { addDays, datesBetween, dow, dowShort, fmtD, mins, money, todayStr, weekStart } from '../time';
@@ -135,11 +136,11 @@ function ServiceForm({ me, date, service, userId }: { me: User; date?: string; s
 
   return (
     <>
-      <SheetHead title={service ? t('Edit service') : t('New service')} eyebrow={t('Quest board')} />
+      <SheetHead title={service ? t('Edit service') : t('New service')} />
       <form className="stack" onSubmit={submit} noValidate>
         {admin && !service && users.length > 1 && (
           <fieldset className="box stack">
-            <legend>{t('Who is working')} <span className="pill pri plain">{f.userIds.length}</span></legend>
+            <legend><Users size={18} />{t('Who is working')} <span className="pill pri plain">{f.userIds.length}</span></legend>
             <input type="search" placeholder={t('Search by name')} value={q} onChange={(e) => setQ(e.target.value)} />
             <div className="row"><button type="button" className="btn sm" onClick={() => up('userIds', users.filter((u) => u.role === 'worker').map((u) => u.id))}>{t('Select all workers')}</button><button type="button" className="btn sm ghost" onClick={() => up('userIds', [])}>{t('Clear')}</button></div>
             <div className="people">
@@ -152,7 +153,7 @@ function ServiceForm({ me, date, service, userId }: { me: User; date?: string; s
         )}
 
         <fieldset className="box stack">
-          <legend>{t('Company')}</legend>
+          <legend><Building2 size={18} />{t('Company')}</legend>
           {companies.length > 0 && (
             <label className="f">{t('Saved companies')}
               <select value={f.companyId} onChange={(e) => pickCompany(e.target.value)}>
@@ -170,7 +171,7 @@ function ServiceForm({ me, date, service, userId }: { me: User; date?: string; s
         </fieldset>
 
         <fieldset className="box stack">
-          <legend>{t('Work location')}</legend>
+          <legend><MapPin size={18} />{t('Work location')}</legend>
           {places.length > 0 && (
             <label className="f">{t('Saved addresses')}
               <select value={f.placeId} onChange={(e) => pickPlace(e.target.value)}>
@@ -188,7 +189,7 @@ function ServiceForm({ me, date, service, userId }: { me: User; date?: string; s
             <label className="f">{t('Longitude')}<input inputMode="decimal" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value, placeId: '' })} placeholder="-0.1755" /></label>
           </div>
           <div className="row">
-            <button type="button" className="btn sm" onClick={here}>📍 {t('Use my current location')}</button>
+            <button type="button" className="btn sm" onClick={here}><MapPin size={16} />{t('Use my current location')}</button>
             {f.address && <a className="btn sm ghost" target="_blank" rel="noreferrer" href={'https://www.openstreetmap.org/search?query=' + encodeURIComponent(f.address)}>{t('Find on map')}</a>}
           </div>
           {!f.placeId && <label className="check"><input type="checkbox" checked={f.savePlace} onChange={(e) => up('savePlace', e.target.checked)} />{t('Save address for reuse')}</label>}
@@ -199,7 +200,7 @@ function ServiceForm({ me, date, service, userId }: { me: User; date?: string; s
         </fieldset>
 
         <fieldset className="box stack">
-          <legend>{t('Schedule')}</legend>
+          <legend><CalendarDays size={18} />{t('Schedule')}</legend>
           <div className="formgrid">
             <label className="f">{t('From')}<input type="date" value={f.from} onChange={(e) => up('from', e.target.value)} /></label>
             <label className="f">{t('To')}<input type="date" value={f.to} onChange={(e) => up('to', e.target.value)} /></label>
@@ -224,7 +225,7 @@ function ServiceForm({ me, date, service, userId }: { me: User; date?: string; s
         </fieldset>
 
         <fieldset className="box stack">
-          <legend>{t('Pay')}</legend>
+          <legend><PoundSterling size={18} />{t('Pay')}</legend>
           <div className="seg" role="group">
             <button type="button" aria-pressed={f.payType === 'hourly'} onClick={() => up('payType', 'hourly')}>{t('Per hour')}</button>
             <button type="button" aria-pressed={f.payType === 'daily'} onClick={() => up('payType', 'daily')}>{t('Per day')}</button>
@@ -262,7 +263,7 @@ function ServiceForm({ me, date, service, userId }: { me: User; date?: string; s
 
         <div className="summary">
           {dates.length && per > 0 ? (
-            <><b>{dates.length} {dates.length === 1 ? t('day') : t('days')}</b> · {fmtD(dates[0])}{dates.length > 1 ? ' → ' + fmtD(dates[dates.length - 1]) : ''} · {per.toFixed(1)} h/{t('day')} · {t('up to')} <b>{money(est)}</b>{f.userIds.length > 1 ? ' ' + t('each') : ''}
+            <><b>{dates.length} {dates.length === 1 ? t('day') : t('days')}</b> · {fmtD(dates[0])}{dates.length > 1 ? ' – ' + fmtD(dates[dates.length - 1]) : ''} · {per.toFixed(1)} h/{t('day')} · {t('up to')} <b>{money(est)}</b>{f.userIds.length > 1 ? ' ' + t('each') : ''}
               {f.payType === 'hourly' && <div className="muted tiny">{t('Scheduled hours: {h} h/day', { h: (schedMin({ start: f.start, end: f.end }) / 60).toFixed(2) })}</div>}</>
           ) : t('Pick dates, days and hours to see the summary.')}
         </div>

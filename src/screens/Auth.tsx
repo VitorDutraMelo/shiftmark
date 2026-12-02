@@ -1,5 +1,6 @@
+import { Upload, Globe } from 'lucide-react';
 import { useState } from 'react';
-import { Logo, Hero, Tock } from '../art';
+import { Logo } from '../art';
 import { logIn, signUp } from '../session';
 import { t, useLang, setLang } from '../i18n';
 import { errMsg } from '../ui';
@@ -33,12 +34,8 @@ export default function Auth() {
 
   return (
     <div className="auth">
-      <div className="auth-art">
-        <Hero mood="idle" />
-        <Tock mood="idle" size={70} />
-      </div>
+      <Logo size={46} slogan light />
       <div className="auth-card card stack">
-        <div className="center"><Logo size={52} slogan /></div>
         <div className="seg" role="group">
           <button type="button" aria-pressed={m === 'login'} onClick={() => { setMode('login'); setErr(''); }}>{t('Log in')}</button>
           <button type="button" aria-pressed={m === 'signup'} onClick={() => { setMode('signup'); setErr(''); }}>{t('Create profile')}</button>
@@ -55,13 +52,13 @@ export default function Auth() {
           <label className="f">{t('Password')}{m === 'signup' && <span className="hint">{t('At least 6 characters')}</span>}<input type="password" value={f.password} onChange={up('password')} autoComplete={m === 'login' ? 'current-password' : 'new-password'} required /></label>
           {m === 'signup' && <label className="f">{t('Confirm password')}<input type="password" value={f.password2} onChange={up('password2')} autoComplete="new-password" required /></label>}
           {err && <p className="err">{err}</p>}
-          <button className="btn primary big" disabled={busy}>{m === 'login' ? t('Start my journey') : t('Create profile')}</button>
+          <button className="btn primary big" disabled={busy}>{m === 'login' ? t('Log in') : t('Create profile')}</button>
         </form>
         {m === 'signup' && count === 0 && <p className="note">{t('The first profile on this device is the owner (admin). You can work solo or add your team later.')}</p>}
         <p className="note">{t('Profiles and data are stored only in this browser on this device. The password locks the profile locally — it is not an online account.')}</p>
         <div className="row center">
-          <button className="btn ghost sm" onClick={importFlow}>⬆ {t('Restore a backup')}</button>
-          <button className="btn ghost sm" onClick={() => setLang(lang === 'en' ? 'pt' : 'en')}>{lang === 'en' ? 'Português (BR)' : 'English (UK)'}</button>
+          <button className="btn ghost sm" onClick={importFlow}><Upload size={16} />{t('Restore a backup')}</button>
+          <button className="btn ghost sm" onClick={() => setLang(lang === 'en' ? 'pt' : 'en')}><Globe size={16} />{lang === 'en' ? 'Português (BR)' : 'English (UK)'}</button>
         </div>
       </div>
     </div>

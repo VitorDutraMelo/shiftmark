@@ -1,3 +1,4 @@
+import { Plus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hashPassword, uid, nowIso, COLORS, type User } from '../db';
@@ -30,7 +31,7 @@ export default function Team({ me }: { me: User }) {
   };
   return (
     <>
-      <div className="row between"><h1>{t('Team')}</h1><button className="btn primary" onClick={() => openModal(<AddWorker />)}>+ {t('Add worker')}</button></div>
+      <div className="page-head"><h1><Users size={22} />{t('Team')}</h1><button className="btn primary" onClick={() => openModal(<AddWorker />)}><Plus size={17} />{t('Add worker')}</button></div>
       <p className="muted small">{t('Team profiles live on this device only. Each worker logs in here with their own password. To use ShiftMark as a team across several phones, a future online backend is required — data does not sync between devices.')}</p>
       <div className="list">
         {d.users.map((u) => {
@@ -46,7 +47,7 @@ export default function Team({ me }: { me: User }) {
                 <div className="t2">{u.cscs ? 'CSCS ' + u.cscs : t('No CSCS card')} · {u.utr ? 'UTR ' + u.utr : t('No UTR')} · {days} {t('scheduled days')}</div>
                 <div className="t2">{u.emPhone ? t('Emergency') + ': ' + (u.emName ? u.emName + ' · ' : '') + u.emPhone : t('No emergency contact yet')}</div>
                 <div className="row" style={{ gap: 6, marginTop: 6 }}>
-                  <button className="btn sm" onClick={() => openServiceForm(me, { date: T, userId: u.id })}>+ {t('Service')}</button>
+                  <button className="btn sm" onClick={() => openServiceForm(me, { date: T, userId: u.id })}><Plus size={17} />{t('Service')}</button>
                   <button className="btn sm" onClick={() => { showAgendaOf(u.id); go('calendar'); }}>{t('Agenda')}</button>
                   {u.id !== me.id && <button className="btn sm ghost" onClick={() => toggleRole(u)}>{u.role === 'admin' ? t('Make worker') : t('Make admin')}</button>}
                   {u.id !== me.id && <button className="btn sm ghost" onClick={() => toggleActive(u)}>{u.active ? t('Deactivate') : t('Reactivate')}</button>}

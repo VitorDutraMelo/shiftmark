@@ -5,7 +5,7 @@ const CACHE = 'shiftmark-' + VERSION;
 const FILES = "__FILES__";
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...(Array.isArray(FILES) ? FILES : [])])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', ...(Array.isArray(FILES) ? FILES : [])].map((u) => new Request(u, { cache: 'reload' })))));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
